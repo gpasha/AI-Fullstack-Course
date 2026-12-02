@@ -1,0 +1,14 @@
+{
+  "name": "vanilla-node-echo-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vanilla Node.js server with a single /echo endpoint",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
