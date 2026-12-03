@@ -1,5 +1,5 @@
 {
-  "name": "hona-server",
+  "name": "hono-server",
   "version": "1.0.0",
   "private": true,
   "description": "Hono version of the echo server",

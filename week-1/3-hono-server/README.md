@@ -1,4 +1,4 @@
-# 3-hona-server
+# 3-hono-server
 
 Echo-сервер на Hono для Node.js.
 
