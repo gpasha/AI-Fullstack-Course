@@ -1,0 +1,36 @@
+@startuml
+' C4 Level 3: Components of the Telegram Bot Service
+!include ./vendor/c4-plantuml/C4.puml
+!include ./vendor/c4-plantuml/C4_Context.puml
+!include ./vendor/c4-plantuml/C4_Container.puml
+!include ./vendor/c4-plantuml/C4_Component.puml
+
+title Component diagram for the Telegram Bot Service
+
+LAYOUT_TOP_DOWN()
+
+Person(user, "Telegram User", "Sends text messages from a Telegram client.")
+System_Ext(telegram, "Telegram Platform", "Telegram clients and the Bot API that delivers updates and sends messages.")
+
+Container_Boundary(service, "Telegram Bot Service [Node.js 22]") {
+  Component(server, "Composition Root", "Node.js 22 / ESM", "src/index.js loads secrets from ../secrets.mjs, creates the Telegram adapter and timer, injects them into the use case, wires the Hono app and starts the HTTP server.")
+  Component(routes, "HTTP Routes", "Hono 4", "src/presentation/app.js registers POST /webhook/telegram and POST /webhook/telegram/set, handles webhook registration and returns JSON 404s.")
+  Component(webhook, "Telegram Webhook Handler", "JavaScript / Fetch API", "src/presentation/telegramWebhook.js validates the secret header and JSON body, filters updates without text, extracts chatId and text.")
+  Component(usecase, "Repeat Message Use Case", "JavaScript / ESM", "src/application/repeatMessage.js builds the echo reply, waits 5 seconds and sends it through injected ports.")
+  Component(telegramAdapter, "Telegram API Adapter", "JavaScript / Fetch API", "src/adapter/telegramApi.js calls the Telegram Bot API over HTTPS with fetch and centralizes HTTP error handling.")
+  Component(delayAdapter, "Timer Adapter", "JavaScript / setTimeout", "src/adapter/delay.js provides a promise-based delay used by the reply use case.")
+}
+
+Rel(user, telegram, "Sends messages")
+Rel(telegram, routes, "Delivers webhook updates", "HTTPS / JSON")
+Rel(routes, webhook, "Delegates update handling")
+Rel(webhook, usecase, "Calls with chatId and text")
+Rel(usecase, delayAdapter, "Waits for the reply delay", "5000 ms")
+Rel(usecase, telegramAdapter, "Sends the reply", "sendMessage")
+Rel(routes, telegramAdapter, "Registers the webhook", "setWebhook")
+Rel(telegramAdapter, telegram, "Calls Bot API methods", "HTTPS / JSON")
+
+Rel(server, routes, "Creates and wires the Hono app")
+
+SHOW_LEGEND()
+@enduml

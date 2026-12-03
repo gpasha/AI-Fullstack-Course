@@ -1,0 +1,23 @@
+@startuml
+' C4 Level 1: System Context
+!include ./vendor/c4-plantuml/C4.puml
+!include ./vendor/c4-plantuml/C4_Context.puml
+
+title System context diagram for the Hono Telegram Bot
+
+LAYOUT_TOP_DOWN()
+
+Person(user, "Telegram User", "Sends text messages to the bot from any Telegram client and receives the echo reply.")
+Person(operator, "Developer / Operator", "Runs the service and maintains its configuration.")
+
+System(bot, "Hono Telegram Bot", "Receives Telegram messages and replies with a fixed prefix followed by the original text after 5 seconds.")
+
+System_Ext(telegram, "Telegram Platform", "The Telegram messaging platform used by end users.")
+
+Rel(user, telegram, "Sends and receives messages")
+Rel(telegram, bot, "Delivers message updates")
+Rel(bot, telegram, "Sends echo replies")
+Rel(operator, bot, "Configures and operates")
+
+SHOW_LEGEND()
+@enduml

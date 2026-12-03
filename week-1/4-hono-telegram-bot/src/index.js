@@ -7,7 +7,7 @@ import {
   PUBLIC_URL,
   TELEGRAM_BOT_TOKEN,
   TELEGRAM_WEBHOOK_SECRET,
-} from './secrets.mjs';
+} from '../secrets.mjs';
 
 const PORT = Number(process.env.PORT) || 3000;
 

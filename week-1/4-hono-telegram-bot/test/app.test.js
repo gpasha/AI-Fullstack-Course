@@ -3,8 +3,8 @@ import test from 'node:test';
 import {
   buildRepeatMessage,
   createRepeatMessage,
-} from '../application/repeatMessage.js';
-import { createApp } from '../presentation/app.js';
+} from '../src/application/repeatMessage.js';
+import { createApp } from '../src/presentation/app.js';
 
 function createFixture({ publicUrl = 'https://example.com', webhookSecret = '' } = {}) {
   const events = [];

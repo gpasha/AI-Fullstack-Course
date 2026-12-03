@@ -1,0 +1,31 @@
+@startuml
+' C4 Level 2: Containers
+!include ./vendor/c4-plantuml/C4.puml
+!include ./vendor/c4-plantuml/C4_Context.puml
+!include ./vendor/c4-plantuml/C4_Container.puml
+
+title Container diagram for the Hono Telegram Bot
+
+LAYOUT_TOP_DOWN()
+
+Person(user, "Telegram User", "Sends text messages from a Telegram client.")
+Person(operator, "Developer / Operator", "Runs the service and configures the webhook.")
+
+System_Boundary(botSystem, "Hono Telegram Bot") {
+  Container(service, "Telegram Bot Service", "Node.js 22, Hono 4, @hono/node-server", "Single process. Exposes the webhook endpoints, validates updates and executes the echo use case.")
+}
+
+System_Ext(telegram, "Telegram Platform", "Telegram clients and the Bot API that delivers updates and sends messages.")
+
+Rel(user, telegram, "Sends messages and receives replies")
+Rel(telegram, service, "Delivers webhook updates", "HTTPS POST /webhook/telegram")
+Rel(service, telegram, "Calls setWebhook and sendMessage", "HTTPS / JSON")
+Rel(operator, service, "Starts, stops and configures", "npm start")
+
+note right of service
+  The system consists of a single
+  deployable container.
+end note
+
+SHOW_LEGEND()
+@enduml

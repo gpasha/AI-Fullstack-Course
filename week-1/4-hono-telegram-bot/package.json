@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Hono HTTP server with a Telegram webhook bot",
-  "main": "server.js",
+  "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "start": "node --watch server.js",
+    "start": "node --watch src/index.js",
     "test": "node --test"
   },
   "engines": {

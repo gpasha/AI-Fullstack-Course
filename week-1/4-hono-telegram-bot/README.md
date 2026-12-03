@@ -46,12 +46,15 @@ Updates without text are acknowledged without a reply. `secrets.mjs` is ignored 
 
 ## Architecture
 
-- `server.js` creates the adapters and use case, wires the Hono app, and starts the HTTP server.
-- `presentation/app.js` defines HTTP routes.
-- `presentation/telegramWebhook.js` validates and handles Telegram updates.
-- `application/repeatMessage.js` contains the reply business rule and delay.
-- `adapter/telegramApi.js` calls the Telegram Bot API.
-- `adapter/delay.js` provides the injected timer.
+- `src/index.js` creates the adapters and use case, wires the Hono app, and starts the HTTP server.
+- `src/presentation/app.js` defines HTTP routes.
+- `src/presentation/telegramWebhook.js` validates and handles Telegram updates.
+- `src/application/repeatMessage.js` contains the reply business rule and delay.
+- `src/adapter/telegramApi.js` calls the Telegram Bot API.
+- `src/adapter/delay.js` provides the injected timer.
+
+C4 model diagrams (Context, Container, Component and Deployment) are in
+[`docs/c4/`](docs/c4/README.md).
 
 ## Tests
 
