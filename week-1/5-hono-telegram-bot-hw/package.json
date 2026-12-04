@@ -1,0 +1,19 @@
+{
+  "name": "hono-telegram-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hono HTTP server with a Telegram webhook bot",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  }
+}

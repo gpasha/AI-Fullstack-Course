@@ -1,0 +1,50 @@
+@startuml
+' C4 Level 3: Components of the Telegram Bot Service
+!include ./vendor/c4-plantuml/C4.puml
+!include ./vendor/c4-plantuml/C4_Context.puml
+!include ./vendor/c4-plantuml/C4_Container.puml
+!include ./vendor/c4-plantuml/C4_Component.puml
+
+title Component diagram for the Telegram Bot Service
+
+LAYOUT_TOP_DOWN()
+
+Person(user, "Telegram User", "Sends text messages from a Telegram client.")
+System_Ext(telegram, "Telegram Platform", "Telegram clients and the Bot API that delivers updates and sends messages.")
+System_Ext(weather, "WeatherAPI.com", "Provides current weather data.")
+System_Ext(frankfurter, "Frankfurter", "Provides reference exchange rates.")
+
+Container_Boundary(service, "Telegram Bot Service [Node.js 22]") {
+  Component(server, "Composition Root", "Node.js 22 / ESM", "src/index.js loads secrets from ../secrets.mjs, creates the Telegram, weather and exchange-rate adapters and use cases, wires the Hono app and starts the HTTP server.")
+  Component(routes, "HTTP Routes", "Hono 4", "src/presentation/app.js registers POST /webhook/telegram and POST /webhook/telegram/set, handles webhook registration and returns JSON 404s.")
+  Component(webhook, "Telegram Webhook Handler", "JavaScript / Fetch API", "src/presentation/telegramWebhook.js validates the secret header and JSON body, filters updates without text, extracts chatId and text, routes /start, /weather and /convert, and ignores other text.")
+  Component(startCommand, "Start Command Use Case", "JavaScript / ESM", "src/application/startCommand.js builds the greeting and command list and sends it through the injected port.")
+  Component(weatherCommand, "Weather Command Use Case", "JavaScript / ESM", "src/application/weatherCommand.js validates the city, fetches current weather and formats the reply.")
+  Component(convertCommand, "Convert Command Use Case", "JavaScript / ESM", "src/application/convertCommand.js validates the amount and currency, fetches the USD rate and formats the reply.")
+  Component(telegramAdapter, "Telegram API Adapter", "JavaScript / Fetch API", "src/adapter/telegramApi.js calls the Telegram Bot API over HTTPS with fetch and centralizes HTTP error handling.")
+  Component(weatherAdapter, "WeatherAPI Adapter", "JavaScript / Fetch API", "src/adapter/weatherApi.js calls WeatherAPI.com current.json with Russian condition text and validates the response.")
+  Component(frankfurterAdapter, "Frankfurter Adapter", "JavaScript / Fetch API", "src/adapter/frankfurterApi.js calls Frankfurter /v2/rate/{base}/{quote} and validates the numeric rate.")
+}
+
+Rel(user, telegram, "Sends messages")
+Rel(telegram, routes, "Delivers webhook updates", "HTTPS / JSON")
+Rel(routes, webhook, "Delegates update handling")
+Rel(webhook, startCommand, "Handles /start")
+Rel(webhook, weatherCommand, "Handles /weather")
+Rel(webhook, convertCommand, "Handles /convert")
+
+Rel(startCommand, telegramAdapter, "Sends the greeting", "sendMessage")
+Rel(weatherCommand, weatherAdapter, "Gets current weather", "getCurrent")
+Rel(weatherCommand, telegramAdapter, "Sends the weather reply", "sendMessage")
+Rel(convertCommand, frankfurterAdapter, "Gets exchange rate", "getRate")
+Rel(convertCommand, telegramAdapter, "Sends the conversion reply", "sendMessage")
+Rel(routes, telegramAdapter, "Registers the webhook", "setWebhook")
+
+Rel(telegramAdapter, telegram, "Calls Bot API methods", "HTTPS / JSON")
+Rel(weatherAdapter, weather, "Calls current.json", "HTTPS / JSON")
+Rel(frankfurterAdapter, frankfurter, "Calls /v2/rate", "HTTPS / JSON")
+
+Rel(server, routes, "Creates and wires the Hono app")
+
+SHOW_LEGEND()
+@enduml
