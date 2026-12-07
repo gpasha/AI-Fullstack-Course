@@ -1,0 +1,36 @@
+@startuml
+' C4 Deployment diagram for the local development environment
+!include ./vendor/c4-plantuml/C4.puml
+!include ./vendor/c4-plantuml/C4_Context.puml
+!include ./vendor/c4-plantuml/C4_Container.puml
+!include ./vendor/c4-plantuml/C4_Deployment.puml
+
+title Deployment diagram for Local Development
+
+LAYOUT_LEFT_RIGHT()
+
+Person(user, "Telegram User", "Uses a Telegram client on a phone or desktop.")
+Person(operator, "Developer / Operator", "Runs the bot and the SSH tunnel on the workstation.")
+
+Deployment_Node(telegramCloud, "Telegram Cloud", "SaaS", "Telegram infrastructure") {
+  System_Ext(telegram, "Telegram Platform", "Telegram clients and the Bot API")
+}
+
+Deployment_Node(tunnelProvider, "localhost.run", "SSH reverse tunnel", "Public tunnel service") {
+  Deployment_Node(publicEndpoint, "Public HTTPS Endpoint", "Temporary HTTPS URL", "Forwards webhook requests to the workstation")
+}
+
+Deployment_Node(workstation, "Developer Workstation", "macOS", "Runs the Node.js service and the SSH tunnel client") {
+  Deployment_Node(nodeRuntime, "Node.js 22 Runtime", "npm start (node --watch src/index.js)", "Listens on port 3000") {
+    Container(bot, "Hono Telegram Bot", "Hono 4 + @hono/node-server", "HTTP service at http://localhost:3000; reads secrets.mjs from the project root at startup")
+  }
+}
+
+Rel(user, telegram, "Sends messages")
+Rel(telegram, publicEndpoint, "POST /webhook/telegram", "HTTPS")
+Rel(publicEndpoint, bot, "Forwards to localhost:3000", "HTTP over SSH tunnel")
+Rel(bot, telegram, "setWebhook and sendMessage", "HTTPS")
+Rel(operator, workstation, "Starts and monitors the service and tunnel", "npm start, ssh -R")
+
+SHOW_LEGEND()
+@enduml
