@@ -70,6 +70,9 @@ upstream files and use PlantUML's standard library includes (`<C4/...>`).
 - The `/start` use case sends the greeting and command list immediately.
 - `/weather` and `/convert` call WeatherAPI.com and Frankfurter through
   dedicated adapters and show those services as external systems.
+- `/time` uses the same WeatherAPI.com adapter to fetch local time and timezone.
+- `/compliment` picks a random compliment from a local list and has no external
+  dependency.
 - Text messages that are not commands are acknowledged without a reply.
 - The deployment diagram describes local development. Telegram requires a
   public HTTPS URL, so the process is exposed through an SSH reverse tunnel

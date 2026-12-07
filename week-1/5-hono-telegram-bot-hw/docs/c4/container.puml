@@ -12,7 +12,7 @@ Person(user, "Telegram User", "Sends text messages from a Telegram client.")
 Person(operator, "Developer / Operator", "Runs the service and configures the webhook.")
 
 System_Boundary(botSystem, "Hono Telegram Bot") {
-  Container(service, "Telegram Bot Service", "Node.js 22, Hono 4, @hono/node-server", "Single process. Handles webhook updates, /start, /weather and /convert.")
+  Container(service, "Telegram Bot Service", "Node.js 22, Hono 4, @hono/node-server", "Single process. Handles webhook updates, /start, /weather, /time, /convert and /compliment.")
 }
 
 System_Ext(telegram, "Telegram Platform", "Telegram clients and the Bot API that delivers updates and sends messages.")

@@ -10,7 +10,7 @@ LAYOUT_TOP_DOWN()
 Person(user, "Telegram User", "Sends text messages to the bot from any Telegram client and receives the replies.")
 Person(operator, "Developer / Operator", "Runs the service and maintains its configuration.")
 
-System(bot, "Hono Telegram Bot", "Receives Telegram messages and replies with a greeting or the results of /weather and /convert.")
+System(bot, "Hono Telegram Bot", "Receives Telegram messages and replies with a greeting, compliments, local time or other command results.")
 
 System_Ext(telegram, "Telegram Platform", "The Telegram messaging platform used by end users.")
 System_Ext(weather, "WeatherAPI.com", "Provides current weather data.")

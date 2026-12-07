@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  COMPLIMENTS,
+  createComplimentCommand,
+  pickCompliment,
+} from '../src/application/complimentCommand.js';
+import {
   buildConversionMessage,
   createConvertCommand,
 } from '../src/application/convertCommand.js';
@@ -8,6 +13,10 @@ import {
   START_MESSAGE,
   createStartCommand,
 } from '../src/application/startCommand.js';
+import {
+  buildTimeMessage,
+  createTimeCommand,
+} from '../src/application/timeCommand.js';
 import {
   buildWeatherMessage,
   createWeatherCommand,
@@ -19,6 +28,7 @@ function createFixture({ publicUrl = 'https://example.com', webhookSecret = '' }
   const sentMessages = [];
   const webhookCalls = [];
   const weatherCalls = [];
+  const timeCalls = [];
   const rateCalls = [];
 
   const telegramApi = {
@@ -38,6 +48,10 @@ function createFixture({ publicUrl = 'https://example.com', webhookSecret = '' }
       weatherCalls.push(city);
       return { tempC: 5.4, condition: 'Облачно' };
     },
+    async getLocalTime(city) {
+      timeCalls.push(city);
+      return { localtime: '2026-12-04 18:42', tzId: 'Europe/Minsk' };
+    },
   };
 
   const exchangeRates = {
@@ -54,16 +68,26 @@ function createFixture({ publicUrl = 'https://example.com', webhookSecret = '' }
     weatherApi,
     sendMessage: telegramApi.sendMessage,
   });
+  const timeCommand = createTimeCommand({
+    weatherApi,
+    sendMessage: telegramApi.sendMessage,
+  });
   const convertCommand = createConvertCommand({
     exchangeRates,
     sendMessage: telegramApi.sendMessage,
+  });
+  const complimentCommand = createComplimentCommand({
+    sendMessage: telegramApi.sendMessage,
+    random: () => 0,
   });
 
   const app = createApp({
     telegramApi,
     startCommand,
     weatherCommand,
+    timeCommand,
     convertCommand,
+    complimentCommand,
     publicUrl,
     webhookSecret,
   });
@@ -74,6 +98,7 @@ function createFixture({ publicUrl = 'https://example.com', webhookSecret = '' }
     sentMessages,
     webhookCalls,
     weatherCalls,
+    timeCalls,
     rateCalls,
     telegramApi,
   };
@@ -162,7 +187,33 @@ test('replies to /start immediately with a greeting and command list', async () 
   assert.match(START_MESSAGE, /Привет/);
   assert.match(START_MESSAGE, /\/start/);
   assert.match(START_MESSAGE, /\/weather/);
+  assert.match(START_MESSAGE, /\/time/);
   assert.match(START_MESSAGE, /\/convert/);
+  assert.match(START_MESSAGE, /\/compliment/);
+});
+
+test('returns a random compliment from the local list', async () => {
+  const { app, events, sentMessages } = createFixture();
+  const response = await sendUpdate(app, {
+    update_id: 13,
+    message: {
+      from: { username: 'tester' },
+      chat: { id: 42 },
+      text: '/compliment',
+    },
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(events, ['send']);
+  assert.deepEqual(sentMessages, [{ chatId: 42, text: COMPLIMENTS[0] }]);
+});
+
+test('picks compliments from the whole list', () => {
+  assert.equal(pickCompliment(() => 0), COMPLIMENTS[0]);
+  assert.equal(
+    pickCompliment(() => 0.999),
+    COMPLIMENTS[COMPLIMENTS.length - 1],
+  );
 });
 
 test('recognizes /start with a bot username and payload', async () => {
@@ -221,6 +272,49 @@ test('returns weather usage when the city is missing', async () => {
   assert.deepEqual(weatherCalls, []);
   assert.deepEqual(sentMessages, [
     { chatId: 42, text: 'Использование: /weather <город>' },
+  ]);
+});
+
+test('replies to /time with the local time and timezone', async () => {
+  const { app, events, sentMessages, timeCalls } = createFixture();
+  const response = await sendUpdate(app, {
+    update_id: 14,
+    message: {
+      from: { username: 'tester' },
+      chat: { id: 42 },
+      text: '/time Минск',
+    },
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(events, ['send']);
+  assert.deepEqual(timeCalls, ['Минск']);
+  assert.deepEqual(sentMessages, [
+    {
+      chatId: 42,
+      text: buildTimeMessage('Минск', {
+        localtime: '2026-12-04 18:42',
+        tzId: 'Europe/Minsk',
+      }),
+    },
+  ]);
+});
+
+test('returns time usage when the city is missing', async () => {
+  const { app, sentMessages, timeCalls } = createFixture();
+  const response = await sendUpdate(app, {
+    update_id: 15,
+    message: {
+      from: { username: 'tester' },
+      chat: { id: 42 },
+      text: '/time',
+    },
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(timeCalls, []);
+  assert.deepEqual(sentMessages, [
+    { chatId: 42, text: 'Использование: /time <город>' },
   ]);
 });
 

@@ -8,7 +8,9 @@ Guidance for AI agents working in this project.
 - It receives updates through the Telegram webhook at `POST /webhook/telegram`.
 - On `/start`, the bot replies immediately with a greeting and the available commands.
 - `/weather <city>` returns current temperature and conditions from WeatherAPI.com.
+- `/time <city>` returns the current local time and timezone from WeatherAPI.com.
 - `/convert <amount> <currency>` converts an amount to USD using Frankfurter rates.
+- `/compliment` returns a random compliment from a local list.
 - Text messages that are not commands are acknowledged without a reply.
 - Runtime: Node.js 22+, ESM, Hono 4, `@hono/node-server`, built-in global `fetch`.
 - The bot token, public URL, optional webhook secret and WeatherAPI key are stored in `secrets.mjs` at the project root. Frankfurter needs no key.
@@ -39,8 +41,10 @@ Guidance for AI agents working in this project.
 │   │   ├── telegramApi.js         # Telegram Bot API HTTP adapter
 │   │   └── weatherApi.js          # WeatherAPI.com adapter
 │   ├── application/
+│   │   ├── complimentCommand.js   # /compliment use case
 │   │   ├── convertCommand.js      # /convert use case
 │   │   ├── startCommand.js        # /start greeting and command list
+│   │   ├── timeCommand.js         # /time use case
 │   │   └── weatherCommand.js      # /weather use case
 │   └── presentation/
 │       ├── app.js                 # HTTP routes
@@ -52,13 +56,13 @@ Guidance for AI agents working in this project.
 | Layer | Responsibility | Must not |
 | --- | --- | --- |
 | `presentation` | Define HTTP routes, validate webhook requests, parse commands, and route them to the application use cases | Build reply text or call `sendMessage` directly |
-| `application` | Use cases and business rules: `/start`, `/weather` and `/convert`, sent through injected ports | Import adapters, use `fetch`/`setTimeout`, or know Telegram-specific details |
+| `application` | Use cases and business rules: `/start`, `/weather`, `/time`, `/convert` and `/compliment`, sent through injected ports | Import adapters, use `fetch`/`setTimeout`, or know Telegram-specific details |
 | `adapter` | Infrastructure: Telegram Bot API, WeatherAPI.com and Frankfurter | Contain presentation flow, HTTP routing, or business rules |
 | `src/index.js` | Load secrets, create adapters and use cases, wire the Hono app, start the HTTP server | Contain business logic or direct HTTP calls |
 
 Dependency rules:
 
-- `presentation` receives the `startCommand`, `weatherCommand` and `convertCommand` use cases through dependency injection.
+- `presentation` receives the `startCommand`, `weatherCommand`, `timeCommand`, `convertCommand` and `complimentCommand` use cases through dependency injection.
 - `application` receives its ports (`sendMessage`, `weatherApi`, `exchangeRates`) through dependency injection and does not import adapters.
 - The adapter must not import `presentation` or `application`.
 - `src/index.js` is the only place that wires the layers together.
@@ -67,7 +71,7 @@ Dependency rules:
 Adapter design notes:
 
 - `createTelegramApi(token)` is a closure-based factory: `token`, `baseUrl`, and `call` stay private; only `setWebhook` and `sendMessage` are exposed.
-- `createWeatherApi(key)` calls WeatherAPI.com `current.json` with `lang=ru` and returns the temperature and condition text.
+- `createWeatherApi(key)` calls WeatherAPI.com `current.json` and `timezone.json` and returns weather or local-time data.
 - `createFrankfurterApi()` calls Frankfurter `/v2/rate/{base}/{quote}` and returns the numeric rate.
 - Keep HTTP error checking centralized in each adapter.
 - Do not reintroduce `AbortController`, timeout handling, or `429` retries unless explicitly requested. These were added and then intentionally removed by the user.
@@ -82,7 +86,9 @@ Adapter design notes:
 - Parse commands case-insensitively and support the `@bot` suffix.
 - `/start` replies immediately with the greeting and command list from `src/application/startCommand.js`.
 - `/weather <city>` fetches current weather through `src/application/weatherCommand.js`; missing city returns usage text.
+- `/time <city>` fetches the local time through `src/application/timeCommand.js`; missing city returns usage text.
 - `/convert <amount> <currency>` converts to USD through `src/application/convertCommand.js`; missing or invalid arguments return usage text. USD input is handled without an API call.
+- `/compliment` returns a random compliment from `src/application/complimentCommand.js`; it has no external dependencies.
 - Unknown slash commands return the same command list as `/start`.
 - Ignore text messages that are not commands; acknowledge them without a reply.
 - Send replies with `sendMessage` to `message.chat.id`.

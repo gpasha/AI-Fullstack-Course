@@ -3,7 +3,9 @@ import { createTelegramApi } from './adapter/telegramApi.js';
 import { createFrankfurterApi } from './adapter/frankfurterApi.js';
 import { createWeatherApi } from './adapter/weatherApi.js';
 import { createConvertCommand } from './application/convertCommand.js';
+import { createComplimentCommand } from './application/complimentCommand.js';
 import { createStartCommand } from './application/startCommand.js';
+import { createTimeCommand } from './application/timeCommand.js';
 import { createWeatherCommand } from './application/weatherCommand.js';
 import { createApp } from './presentation/app.js';
 import {
@@ -25,8 +27,15 @@ const weatherCommand = createWeatherCommand({
   weatherApi,
   sendMessage: telegramApi.sendMessage,
 });
+const timeCommand = createTimeCommand({
+  weatherApi,
+  sendMessage: telegramApi.sendMessage,
+});
 const convertCommand = createConvertCommand({
   exchangeRates,
+  sendMessage: telegramApi.sendMessage,
+});
+const complimentCommand = createComplimentCommand({
   sendMessage: telegramApi.sendMessage,
 });
 
@@ -34,7 +43,9 @@ export const app = createApp({
   telegramApi,
   startCommand,
   weatherCommand,
+  timeCommand,
   convertCommand,
+  complimentCommand,
   publicUrl: PUBLIC_URL,
   webhookSecret: TELEGRAM_WEBHOOK_SECRET,
 });

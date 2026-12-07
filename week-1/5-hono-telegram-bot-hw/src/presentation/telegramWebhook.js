@@ -21,7 +21,9 @@ function parseConvertArgs(args) {
 export function createTelegramWebhookHandler({
   startCommand,
   weatherCommand,
+  timeCommand,
   convertCommand,
+  complimentCommand,
   webhookSecret,
 }) {
   return async (c) => {
@@ -67,8 +69,12 @@ export function createTelegramWebhookHandler({
         await startCommand({ chatId });
       } else if (command?.name === 'weather') {
         await weatherCommand({ chatId, city: command.args });
+      } else if (command?.name === 'time') {
+        await timeCommand({ chatId, city: command.args });
       } else if (command?.name === 'convert') {
         await convertCommand({ chatId, ...parseConvertArgs(command.args) });
+      } else if (command?.name === 'compliment') {
+        await complimentCommand({ chatId });
       } else if (command) {
         await startCommand({ chatId });
       }

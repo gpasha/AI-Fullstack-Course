@@ -5,7 +5,9 @@ export function createApp({
   telegramApi,
   startCommand,
   weatherCommand,
+  timeCommand,
   convertCommand,
+  complimentCommand,
   publicUrl = '',
   webhookSecret = '',
 }) {
@@ -16,7 +18,9 @@ export function createApp({
     createTelegramWebhookHandler({
       startCommand,
       weatherCommand,
+      timeCommand,
       convertCommand,
+      complimentCommand,
       webhookSecret,
     }),
   );

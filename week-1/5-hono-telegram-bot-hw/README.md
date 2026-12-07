@@ -46,7 +46,9 @@ When `/start` arrives (including `/start@bot` and a deep-link payload), the bot 
 Доступные команды:
 /start — показать приветствие и список команд
 /weather <город> — текущая погода в городе
+/time <город> — текущее время в городе
 /convert <сумма> <валюта> — перевести сумму в USD
+/compliment — получить случайный комплимент
 
 Отправь одну из команд выше.
 ```
@@ -56,9 +58,14 @@ When `/start` arrives (including `/start@bot` and a deep-link payload), the bot 
 - `/weather <город>` — current temperature and condition from
   [WeatherAPI.com](https://www.weatherapi.com/). Requires `WEATHER_API_KEY` in
   `secrets.mjs`.
+- `/time <город>` — current local time and timezone from
+  [WeatherAPI.com](https://www.weatherapi.com/). Uses the same
+  `WEATHER_API_KEY` as `/weather`.
 - `/convert <сумма> <валюта>` — converts the amount to USD using
   [Frankfurter](https://frankfurter.dev/) reference rates. No API key is
   required.
+- `/compliment` — returns a random compliment from a local list. No external
+  service is used.
 
 Examples:
 
@@ -66,8 +73,14 @@ Examples:
 /weather Минск
 Погода в Минске сейчас: +5°C, Облачно.
 
+/time Минск
+Сейчас в Минске: 18:42 (Europe/Minsk).
+
 /convert 100 EUR
 100 EUR = 108.5 USD (примерный курс)
+
+/compliment
+Ты сегодня отлично выглядишь!
 ```
 
 Unknown slash commands show the same command list as `/start`.
@@ -81,7 +94,9 @@ Text messages that are not commands are acknowledged without a reply. Updates wi
 - `src/presentation/telegramWebhook.js` validates and handles Telegram updates.
 - `src/application/startCommand.js` contains the `/start` greeting and command list.
 - `src/application/weatherCommand.js` implements `/weather`.
+- `src/application/timeCommand.js` implements `/time`.
 - `src/application/convertCommand.js` implements `/convert`.
+- `src/application/complimentCommand.js` implements `/compliment`.
 - `src/adapter/telegramApi.js` calls the Telegram Bot API.
 - `src/adapter/weatherApi.js` calls WeatherAPI.com.
 - `src/adapter/frankfurterApi.js` calls Frankfurter exchange rates.
